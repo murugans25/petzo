@@ -11,5 +11,5 @@ export async function settings():Promise<SiteSettings>{const row=await getRecord
 export async function audit(action:string){const created_at=new Date().toISOString();await insertRecord('audit',{action,created_at})}
 export async function publicCatalog():Promise<Catalog>{
  const [pets,site]=await Promise.all([allPets(),settings()]);
- return {pets:pets.filter(p=>p.status==='approved'&&p.availability).map(({ownerName,ownerEmail,status,updatedAt,discoveryPreferences,...p})=>({...p,age:formatAge(p.age)})),settings:site,plans:BUSINESS_PLANS,updatedAt:new Date().toISOString()};
+ return {pets:pets.filter(p=>p.status==='approved'&&p.availability).map(({ownerName,ownerEmail,ownerPhone,status,updatedAt,discoveryPreferences,...p})=>({...p,age:formatAge(p.age)})),settings:site,plans:BUSINESS_PLANS,updatedAt:new Date().toISOString()};
 }

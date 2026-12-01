@@ -13,8 +13,8 @@ export async function POST(request:NextRequest){
   const body=await request.json() as {kind?:string;name?:string;type?:string;size?:number;signature?:string};
   const admin=body.kind==='admin-image';if(admin){const blocked=await guard(request);if(blocked)return blocked;}
   const document=body.kind==='seller-document';if(!admin&&!document&&body.kind!=='pet-image')return NextResponse.json({error:'Invalid upload type.'},{status:400});
-  const type=body.type||'',extension=extensions[type],size=Number(body.size),max=document?10*1024*1024:5*1024*1024;
-  if(!extension||!Number.isSafeInteger(size)||size<1||size>max||(!document&&type==='application/pdf'))return NextResponse.json({error:document?'Choose a PDF, JPEG, PNG or WebP document under 10 MB.':'Choose a JPEG, PNG or WebP image under 5 MB.'},{status:400});
+  const type=body.type||'',extension=extensions[type],size=Number(body.size),max=document?10*1024*1024:5*1024*1024*1024;
+  if(!extension||!Number.isSafeInteger(size)||size<1||size>max||(!document&&type==='application/pdf'))return NextResponse.json({error:document?'Choose a PDF, JPEG, PNG or WebP document under 10 MB.':'Choose a JPEG, PNG or WebP image smaller than 5 GiB.'},{status:400});
   const bytes=Buffer.from(body.signature||'','base64');if(!signatureMatches(type,bytes))return NextResponse.json({error:'The selected file does not match its file type.'},{status:400});
   if(isR2Enabled()){
    const key=document?`${randomUUID()}.enc`:`pets/${randomUUID()}.${extension}`;

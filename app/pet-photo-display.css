@@ -1,0 +1,42 @@
+/* Keep uploaded pet photos fully visible. Cards and galleries must not crop
+   ears, paws, or the rest of the original image on any screen size. */
+.pet-photo > img,
+.pet-photo-link > img,
+.discovery-main-photo > img,
+.adoption-card-photo img,
+.adoption-detail-photo > img,
+.adoption-photo-strip img,
+.adoption-photo-strip button img,
+.pet-market-card-photo > img,
+.pet-market-detail-photo > img,
+.pet-market-detail-thumbnails img,
+.profile-thumbnails img,
+.photo-previews img,
+.editable-photo-preview img,
+.admin-review-row > img,
+.admin-pet-cell > img,
+.admin-adoption-pet > img,
+.admin-adoption-photos img,
+.admin-gallery-item > img,
+.admin-image-preview {
+  object-fit: contain !important;
+  object-position: center !important;
+  background: #f6f0f3;
+}
+
+.pet-card:hover .pet-photo > img,
+.pet-card:hover .pet-photo-link > img,
+.adoption-card:hover .adoption-card-photo img,
+.pet-market-card:hover .pet-market-card-photo > img {
+  transform: none !important;
+}
+
+.pet-photo,
+.pet-photo-link,
+.adoption-card-photo,
+.adoption-detail-photo,
+.pet-market-card-photo,
+.pet-market-detail-photo,
+.discovery-main-photo {
+  background: #f6f0f3;
+}

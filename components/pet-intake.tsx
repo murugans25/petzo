@@ -1,51 +1,288 @@
-'use client';
-import {useEffect,useRef,useState} from 'react';
+﻿'use client';
+
+import {useEffect, useRef, useState} from 'react';
 import {z} from 'zod';
-import BrandLogo from './brand-logo';
+import {ArrowLeft, ArrowRight, Cat, Check, Dog, Download, MapPin, PawPrint, ShieldCheck, X} from 'lucide-react';
 import BirthDateInput from './birth-date-input';
-import IntakePhotos,{IntakePhoto} from './intake-photos';
+import IntakePhotos, {type IntakePhoto} from './intake-photos';
 import CityAutocomplete from './city-autocomplete';
 import AreaMultiSelect from './area-multi-select';
 import BreedChoice from './breed-choice';
-import {ageFromBirthDate,ageText,defaultPreferences,purposes,DiscoveryPreferences} from '../lib/discovery';
-import {ArrowLeft,ArrowRight,Check,Download,PawPrint,ShieldCheck,X,Globe2} from 'lucide-react';
+import {ageFromBirthDate, ageText} from '../lib/discovery';
 import {uploadToPetzoStorage} from '../lib/browser/upload-to-storage';
-const initial={owner:'',email:'',ownerPhone:'',city:'',name:'',breed:'',dob:'',ageYears:'',ageMonths:'0',ageMode:'dob',weight:'',description:'',health:'',type:'Dog',gender:'Male',vaccination:'Not up to date',temperament:'Friendly',energy:'Moderate',intent:'Responsible breeding',availability:'Available',preference:'',pedigree:'',consent:false,confirmation:false};
-const basic=z.object({owner:z.string().trim().min(2,'Enter your name.'),email:z.string().email('Enter a valid email.'),ownerPhone:z.string().trim().regex(/^(?=(?:\D*\d){7,})[+\d(). -]{7,30}$/,'Enter a valid phone number with at least 7 digits.'),city:z.string().trim().min(2,'Enter your city.'),name:z.string().trim().min(2,'Enter your pet’s name.'),breed:z.string().trim().min(2,'Enter the breed.'),weight:z.coerce.number().positive('Enter a valid weight.').max(150),description:z.string().trim().min(30,'Add at least 30 characters about your pet.'),health:z.string().trim().min(10,'Add at least 10 characters about health.')});
-export default function PetIntake({close}:{close:()=>void}){
- const [data,setData]=useState(initial),[areas,setAreas]=useState<string[]>([]),[step,setStep]=useState(0),[errors,setErrors]=useState<Record<string,string>>({}),[validationNotice,setValidationNotice]=useState(''),[photos,setPhotos]=useState<IntakePhoto[]>([]),[complete,setComplete]=useState(false),[submitting,setSubmitting]=useState(false),[submitted,setSubmitted]=useState<number|null>(null),[submissionError,setSubmissionError]=useState(''),[prefs,setPrefs]=useState<DiscoveryPreferences>(defaultPreferences),[prefsMessage,setPrefsMessage]=useState(''),[savingPrefs,setSavingPrefs]=useState(false);
- const photoRef=useRef(photos);photoRef.current=photos;
- const mainRef=useRef<HTMLDivElement>(null);
- useEffect(()=>()=>photoRef.current.forEach(p=>URL.revokeObjectURL(p.url)),[]);
- useEffect(()=>{if(mainRef.current)mainRef.current.scrollTo({top:0,behavior:'smooth'})},[step]);
- const moveStep=(next:number)=>{if(next<=step){setErrors({});setStep(next);return}if(next===step+1&&validate())setStep(next)};
- useEffect(()=>{const handler=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!submitting)close()};document.addEventListener('keydown',handler);return()=>document.removeEventListener('keydown',handler)},[close,submitting]);
- const field=(key:keyof typeof initial,label:string,type='text',placeholder='')=>{const value=String(data[key]);const change=(next:string)=>{setData(prev=>({...prev,[key]:next}));if(key==='city')setAreas([])};if(key==='city'||key==='breed')return <div className="intake-field">{label}{key==='city'?<CityAutocomplete name="city" value={value} onChange={change} ariaLabel="Your city" placeholder={placeholder||'Type a city'} required/>:<BreedChoice value={value} onChange={change} type={data.type} anyLabel="Choose a common breed" manualLabel="Or type any breed"/>}{errors[key]&&<small role="alert">{errors[key]}</small>}</div>;return <label className="intake-field">{label}<input name={key} type={type} value={value} step={type==='number'?'0.1':undefined} onChange={e=>change(e.target.value)} placeholder={placeholder} aria-invalid={!!errors[key]}/>{errors[key]&&<small role="alert">{errors[key]}</small>}</label>};
- const select=(key:keyof typeof initial,label:string,options:string[])=><label className="intake-field">{label}<select value={String(data[key])} onChange={e=>setData({...data,[key]:e.target.value})}>{options.map(x=><option key={x}>{x}</option>)}</select></label>;
- const displayedAge=ageText(Number(data.ageYears)||0,Number(data.ageMonths)||0);
- const validate=()=>{const all:Record<string,string>={};const parsed=basic.safeParse(data);if(!parsed.success)for(const issue of parsed.error.issues)all[String(issue.path[0])]=issue.message;
- const birthAge=data.ageMode==='dob'?ageFromBirthDate(data.dob):null;
- if(data.ageMode==='dob'&&!birthAge)all.dob='Choose a valid past date of birth.';
- const ageYears=data.ageMode==='dob'?birthAge?.years:Number(data.ageYears);const ageMonths=data.ageMode==='dob'?birthAge?.months:Number(data.ageMonths);const total=Number(ageYears)*12+Number(ageMonths);if(!Number.isInteger(Number(ageYears))||!Number.isInteger(Number(ageMonths))||Number(ageMonths)<0||Number(ageMonths)>11||total<1||total>480)all.age='Enter age in years and months (1 month to 40 years).';
- if(photos.length<3||photos.some(p=>!p.title.trim()))all.photos='Add at least 3 pet photos and a title for each photo.';
- if(!prefs.petTypes.length||!prefs.lookingFor.length||(!prefs.anywhere&&prefs.originCity.trim().length<2))all.preferences='Choose pet types, a purpose, and your city or Find anywhere.';
- const keys=step===0?['owner','email','ownerPhone','city']:step===1?['name','breed','dob','age','weight','description','photos']:step===2?['health','preferences']:Object.keys(all);const relevant=Object.fromEntries(Object.entries(all).filter(([key])=>keys.includes(key)));
- if(step===3&&(!data.consent||!data.confirmation))relevant.consent='Accept both confirmations to continue.';
- setErrors(relevant);
- const invalidKeys=Object.keys(relevant);
- if(invalidKeys.length){
-  const labels:Record<string,string>={owner:'your name',email:'a valid email',ownerPhone:'a valid phone number',city:'your city',name:'your pet’s name',breed:'a breed',dob:'a valid date of birth',age:'your pet’s age',weight:'a valid weight',description:'a bio of at least 30 characters',photos:'at least 3 titled photos',health:'health information',preferences:'discovery preferences',consent:'both confirmations'};
-  setValidationNotice(`Please complete ${invalidKeys.map(key=>labels[key]||key).join(', ')} to continue.`);
-  const first=invalidKeys[0];
-  window.setTimeout(()=>{
-   const target=first==='photos'?mainRef.current?.querySelector('.intake-photo-editor'):first==='age'?mainRef.current?.querySelector('.pet-age-fields'):first==='dob'?mainRef.current?.querySelector('.birth-date-field'):first==='preferences'?mainRef.current?.querySelector('.intake-discovery-prefs'):first==='consent'?mainRef.current?.querySelector('.intake-check[aria-invalid="true"]'):mainRef.current?.querySelector(`[name="${first}"]`)||mainRef.current?.querySelector('.breed-choice');
-   target?.scrollIntoView({behavior:'smooth',block:'center'});
-  },0);
-  return false;
- }
- setValidationNotice('');return true};
- const savePreferences=async()=>{setSavingPrefs(true);setPrefsMessage('');try{const response=await fetch('/api/discovery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'preferences',preferences:prefs})});const result=await response.json();if(!response.ok)throw Error(result.error);setPrefsMessage('Matching preferences saved for this browser.');window.dispatchEvent(new Event('petzo-discovery-updated'))}catch(e){setPrefsMessage(e instanceof Error?e.message:'Preferences could not be saved.')}finally{setSavingPrefs(false)}};
- const submitReview=async()=>{if(submitting||submitted)return;setSubmitting(true);setSubmissionError('');try{const images=await Promise.all(photos.map(async p=>await uploadToPetzoStorage(p.file,'pet-image') as string));const response=await fetch('/api/submissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({details:{...data,areas,discoveryPreferences:prefs,photoTitles:photos.map(p=>p.title.trim())},images,ownerToken:localStorage.getItem('petzo-breeder-token')||undefined})});const result=await response.json();if(!response.ok)throw Error(result.error||'Submission failed.');setSubmitted(result.id);window.dispatchEvent(new Event('petzo-discovery-updated'))}catch(e){setSubmissionError(e instanceof Error?e.message:'Unable to submit.')}finally{setSubmitting(false)}};
- const download=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({status:'local-draft-not-published',...data,discoveryPreferences:prefs,photos:photos.map(p=>({file:p.name,title:p.title}))},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='petzo-pet-draft.json';a.click();URL.revokeObjectURL(url)};
- return <div className="overlay intake-overlay"><section className="intake-modal" role="dialog" aria-modal="true" aria-label="Create your pet profile"><aside className="intake-aside"><span className="logo"><BrandLogo/></span><div><span className="eyebrow">THE FIRST CHAPTER</span><h2>Their personality.<br/>Their profile.<br/><em>Their next connection.</em></h2><p>Photos, a little story, and the preferences that make discovery yours.</p><ol>{['Pet parent','Pet profile & photos','About & preferences','Review profile'].map((s,i)=><li key={s} className={step===i?'current':step>i?'done':''}><button type="button" disabled={i>step+1} onClick={()=>moveStep(i)} aria-current={step===i?'step':undefined}><span>{step>i?<Check size={13}/>:i+1}</span>{s}</button></li>)}</ol></div><p className="intake-private"><ShieldCheck size={18}/> Your email and phone stay private. Listings go live immediately; admins can review them.</p></aside><div className="intake-main" ref={mainRef}><button className="close" disabled={submitting} aria-label="Close profile form" onClick={close}><X/></button>{complete?<div className="draft-complete"><span className="modal-paw"><Check size={30}/></span><h2>{submitted?'Your profile is live.':'Your introduction is ready.'}</h2><p>{submitted?`Profile #${submitted} is live now. Admins can review it, and you can find it in Matches.`:'Your profile is ready to publish. Add your details and photos to matches immediately.'}</p>{submissionError&&<div className="form-notice" role="alert">{submissionError}</div>}{!submitted&&<button className="button" disabled={submitting} onClick={submitReview}><ShieldCheck size={17}/>{submitting?'Submitting…':'Publish my profile'}</button>}<button className="button" onClick={download}><Download size={17}/>Download profile draft</button>{!submitted&&<button className="outline-button" disabled={submitting} onClick={()=>setComplete(false)}>Back to review</button>}</div>:<><div className="intake-progress"><span>CREATE A PET PROFILE</span><b>STEP {step+1} OF 4</b></div><h2>{['First, a little about you.','A profile as unique as them.','About & discovery preferences.','Looking good. Let’s review.'][step]}</h2><p className="intake-subtitle">{['Your city and selected areas appear publicly; your exact address stays private.','Give their story a face, a name and a little personality.','Playdate, service or breeding — choose what you want to discover.','Review your details before publishing.'][step]}</p><form onSubmit={e=>{e.preventDefault();if(validate()){if(step<3)setStep(step+1);else setComplete(true)}}} noValidate><div className="intake-fields">{step===0?<>{field('owner','Your full name','text','e.g. Priya Kumar')}{field('email','Email address','email','you@example.com')}{field('ownerPhone','Phone number','tel','e.g. +91 98765 43210')}{field('city','City','text','e.g. Chennai')}<div className="intake-field wide"><AreaMultiSelect city={data.city} value={areas} onChange={setAreas} label="Select nearby areas (optional)"/></div><div className="intake-callout"><ShieldCheck size={20}/><p>Your phone stays private and is shown only after a buyer has active pairing access. Exact addresses are never public.</p></div></>:step===1?<>{field('name','Pet name','text','Their favourite name')}{select('type','Pet type',['Dog','Cat'])}{field('breed','Breed','text','e.g. Golden Retriever')}{select('gender','Gender',['Male','Female'])}<label className="intake-check wide"><input type="checkbox" checked={data.ageMode==='age'} onChange={e=>setData({...data,ageMode:e.target.checked?'age':'dob'})}/>I don’t know the exact date of birth — enter age instead</label>{data.ageMode==='dob'&&<div className="wide"><BirthDateInput value={data.dob} error={errors.dob} onChange={dob=>{const age=ageFromBirthDate(dob);setData({...data,dob,...(age?{ageYears:String(age.years),ageMonths:String(age.months)}:{})})}}/></div>}<div className="pet-age-fields wide"><span>Age <small>Years & months</small></span><div><label>Age years<input type="number" min="0" max="40" step="1" value={data.ageYears} onChange={e=>setData({...data,ageMode:'age',ageYears:e.target.value})}/></label><label>Age months<input type="number" min="0" max="11" step="1" value={data.ageMonths} onChange={e=>setData({...data,ageMode:'age',ageMonths:e.target.value})}/></label></div><p>{displayedAge}</p>{errors.age&&<small className="field-error" role="alert">{errors.age}</small>}</div>{field('weight','Weight (kg)','number')}{select('temperament','Temperament',['Friendly','Calm','Playful','Shy','Independent'])}<label className="intake-field wide">Bio / description<textarea aria-label="Bio / description" value={data.description} onChange={e=>setData({...data,description:e.target.value})} placeholder="A little about their personality, favourite things and what makes them special…"/>{errors.description&&<small role="alert">{errors.description}</small>}</label><IntakePhotos photos={photos} change={setPhotos} name={data.name} error={errors.photos||''}/></>:step===2?<>{select('vaccination','Vaccination status',['Not up to date','Up to date (owner reported)','Ask my veterinarian'])}{select('availability','Profile availability',['Available','Not available'])}{select('energy','Energy level',['Low','Moderate','High'])}{field('pedigree','Pedigree / lineage (optional)')}{field('preference','About caption / match notes (optional)')}<label className="intake-field wide">Health information<textarea aria-label="Health information" value={data.health} onChange={e=>setData({...data,health:e.target.value})} placeholder="Known conditions, screening and last vet visit. No document IDs."/>{errors.health&&<small role="alert">{errors.health}</small>}</label><fieldset className="intake-discovery-prefs wide"><legend>Matching preferences</legend><label className="intake-check"><input type="checkbox" checked={prefs.anywhere} onChange={e=>setPrefs({...prefs,anywhere:e.target.checked})}/><Globe2 size={17}/>Find anywhere</label><label className="intake-field">Your discovery city<CityAutocomplete value={prefs.originCity} onChange={originCity=>setPrefs({...prefs,originCity})} ariaLabel="City for matches" placeholder={data.city||'Type a city, e.g. Tiruchirappalli'}/></label><label className="prefs-distance"><span>Distance <b>{prefs.distanceKm} km</b></span><input aria-label="Distance to matches" type="range" min="1" max="100" value={prefs.distanceKm} onChange={e=>setPrefs({...prefs,distanceKm:Number(e.target.value)})}/><small><span>1 km</span><span>100 km</span></small></label><p className="prefs-distance-note">{prefs.anywhere?'Anywhere is enabled; switch it off to apply your distance.':'Approximate city-centre distance. A known city is needed.'}</p><span className="prefs-field-title">Pet types</span><div className="prefs-chips">{(['Dog','Cat'] as const).map(type=><button key={type} type="button" aria-pressed={prefs.petTypes.includes(type)} className={prefs.petTypes.includes(type)?'chosen':''} onClick={()=>setPrefs({...prefs,petTypes:prefs.petTypes.includes(type)?prefs.petTypes.filter(t=>t!==type):[...prefs.petTypes,type]})}>{type}</button>)}</div><span className="prefs-field-title">Looking for</span><div className="prefs-chips">{purposes.map(p=><button key={p} type="button" aria-pressed={prefs.lookingFor.includes(p)} className={prefs.lookingFor.includes(p)?'chosen':''} onClick={()=>setPrefs({...prefs,lookingFor:prefs.lookingFor.includes(p)?prefs.lookingFor.filter(v=>v!==p):[...prefs.lookingFor,p]})}>{p}</button>)}</div>{errors.preferences&&<p className="field-error" role="alert">{errors.preferences}</p>}<button type="button" className="outline-button" disabled={savingPrefs} onClick={savePreferences}>{savingPrefs?'Saving…':'Save discovery preferences'}</button>{prefsMessage&&<p className="prefs-save-message" role="status">{prefsMessage}</p>}</fieldset></>:<><div className="review-card wide"><div className="review-avatar">{photos[0]?<img src={photos[0].url} alt={photos[0].title}/>:<PawPrint/>}</div><div><h3>{data.name}</h3><p>{data.type} · {data.breed} · {data.gender}</p><span className="review-status">Awaiting submission · {displayedAge}</span></div><dl>{[['Pet parent',data.owner],['Contact phone',data.ownerPhone],['Date of birth',data.dob||'Age entered manually'],['Age',displayedAge],['Weight',`${data.weight} kg`],['City',data.city],['Areas',areas.join(', ')||'Any area'],['Looking for',prefs.lookingFor.join(', ')],['Discovery',prefs.anywhere?'Anywhere':`${prefs.distanceKm} km from ${prefs.originCity}`],['Photos',photos.map(p=>p.title).join(', ')],['Health',data.health],['Bio',data.description]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div><label className="intake-check wide"><input type="checkbox" checked={data.confirmation} onChange={e=>setData({...data,confirmation:e.target.checked})}/>I own this pet and confirm these details are accurate. Breeding suitability requires veterinary advice.</label><label className="intake-check wide"><input type="checkbox" checked={data.consent} onChange={e=>setData({...data,consent:e.target.checked})}/>I consent to publish these details and photos. Admins may review the listing after it goes live.</label>{errors.consent&&<small className="field-error wide" role="alert">{errors.consent}</small>}</>}</div>{validationNotice&&<p className="intake-validation-notice" role="alert">{validationNotice}</p>}<div className="intake-bottom"><button type="button" className="text-button" onClick={()=>step?setStep(step-1):close()}><ArrowLeft size={16}/>{step?'Back':'Cancel'}</button><button className="button" type="submit">{step===3?'Review & publish':'Continue'}<ArrowRight size={16}/></button></div><p className="draft-note">Photos and details upload only when you submit. Saved discovery preferences apply to this browser.</p></form></>}</div></section></div>
+import '../app/pet-registration.css';
+
+const steps = ['About your pet', 'Photo & city', 'Review & submit'];
+const initial = {
+  type: 'Dog', name: '', breed: '', gender: '', ageMode: 'dob', dob: '',
+  ageYears: '', ageMonths: '0', city: '', description: '', owner: '', email: '', ownerPhone: '',
+  vaccination: 'Ask my veterinarian', health: '', consent: false, confirmation: false,
+};
+
+export default function PetIntake({close}: {close: () => void}) {
+  const [data, setData] = useState(initial);
+  const [step, setStep] = useState(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [areas, setAreas] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<IntakePhoto[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState<number | null>(null);
+  const [submissionError, setSubmissionError] = useState('');
+  const photoRef = useRef(photos);
+  const uploadedPhotos = useRef(new Map<string, string>());
+  const content = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  photoRef.current = photos;
+
+  useEffect(() => () => photoRef.current.forEach(photo => URL.revokeObjectURL(photo.url)), []);
+  useEffect(() => {
+    content.current?.scrollTo(0, 0);
+    heading.current?.focus({preventScroll: true});
+  }, [step, submitted]);
+
+  function update<K extends keyof typeof initial>(key: K, value: (typeof initial)[K]) {
+    setData(current => ({...current, [key]: value}));
+    setErrors(current => ({...current, [key]: ''}));
+  }
+
+  const age = data.ageMode === 'dob' ? ageFromBirthDate(data.dob) : {
+    years: Number(data.ageYears), months: Number(data.ageMonths),
+  };
+  const totalMonths = age ? age.years * 12 + age.months : 0;
+  const displayedAge = age && totalMonths > 0 ? ageText(age.years, age.months) : '';
+  const photoTitles = () => photos.map((photo, index) => photo.title.trim() || `${data.name.trim()} photo ${index + 1}`);
+
+  function validate() {
+    const next: Record<string, string> = {};
+    if (step === 0) {
+      if (data.name.trim().length < 2) next.name = 'Enter your pet’s name.';
+      if (data.breed.trim().length < 2 || data.breed.trim().length > 100) next.breed = 'Choose a breed or enter a name between 2 and 100 characters.';
+      if (!data.gender) next.gender = 'Select male or female.';
+      if (!age || !Number.isInteger(age.years) || !Number.isInteger(age.months) ||
+        age.years < 0 || age.months < 0 || age.months > 11 || totalMonths < 1 || totalMonths > 480) {
+        next[data.ageMode] = 'Enter a birth date or age between 1 month and 40 years.';
+      }
+    }
+    if (step === 1) {
+      if (!photos.length) next.photos = 'Add one photo to continue.';
+      if (data.city.trim().length < 2 || data.city.trim().length > 100) next.city = 'Enter a city name between 2 and 100 characters.';
+    }
+    if (step === 2) {
+      if (data.owner.trim().length < 2) next.owner = 'Enter your name.';
+      if (!z.string().email().safeParse(data.email.trim()).success) next.email = 'Enter a valid email address.';
+      if (!/^(?=(?:\D*\d){7,})[+\d(). -]{7,30}$/.test(data.ownerPhone.trim())) next.ownerPhone = 'Enter a valid phone number.';
+      if (!data.confirmation || !data.consent) next.consent = 'Please confirm both statements before submitting.';
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  function goTo(next: number) {
+    setErrors({});
+    setSubmissionError('');
+    setStep(next);
+  }
+
+  async function submit() {
+    if (submitting || submitted !== null) return;
+    setSubmitting(true);
+    setSubmissionError('');
+    try {
+      const uploads = await Promise.allSettled(photos.map(async photo => {
+        const existing = uploadedPhotos.current.get(photo.id);
+        if (existing) return existing;
+        const image = await uploadToPetzoStorage(photo.file, 'pet-image');
+        if (typeof image !== 'string') throw Error('The photo could not be uploaded.');
+        uploadedPhotos.current.set(photo.id, image);
+        return image;
+      }));
+      const images = uploads.map(upload => {
+        if (upload.status === 'rejected') throw upload.reason;
+        return upload.value;
+      });
+      const response = await fetch('/api/submissions', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          details: {...data, areas, email: data.email.trim(), photoTitles: photoTitles()},
+          images,
+          ownerToken: localStorage.getItem('petzo-breeder-token') || undefined,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || 'Submission failed.');
+      setSubmitted(result.id);
+      window.dispatchEvent(new Event('petzo-discovery-updated'));
+    } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : 'Unable to submit. Try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function downloadDraft() {
+    const titles = photoTitles();
+    const draft = {status: 'local-draft-not-published', ...data, areas, photos: photos.map((photo, index) => ({file: photo.name, title: titles[index]}))};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], {type: 'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'petzo-pet-draft.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function field(key: 'name' | 'owner' | 'email' | 'ownerPhone', label: string, placeholder: string, maxLength: number) {
+    return (
+      <label className="intake-field">
+        {label}
+        <input type={key === 'email' ? 'email' : key === 'ownerPhone' ? 'tel' : 'text'} name={key} value={data[key]} placeholder={placeholder}
+          autoComplete={key === 'email' ? 'email' : key === 'owner' ? 'name' : key === 'ownerPhone' ? 'tel' : undefined}
+          maxLength={maxLength} aria-invalid={!!errors[key]} onChange={event => update(key, event.target.value)}/>
+        {errors[key] && <small role="alert">{errors[key]}</small>}
+      </label>
+    );
+  }
+
+  return (
+    <div className="overlay registration-overlay">
+      <section className="registration-modal" role="dialog" aria-modal="true" aria-label="Create your pet profile">
+        <div className="registration-header">
+          <div className="registration-brand"><PawPrint size={19} aria-hidden="true"/> Breed registration</div>
+          <button className="registration-close" type="button" disabled={submitting} aria-label="Close profile form" onClick={close}><X size={21}/></button>
+          {submitted === null && (
+            <ol className="registration-steps" aria-label="Registration progress">
+              {steps.map((label, index) => (
+                <li key={label} aria-current={index === step ? 'step' : undefined} data-complete={index < step}>
+                  <span>{index < step ? <Check size={15} aria-label="Completed"/> : index + 1}</span>
+                  {label}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+        {submitted !== null ? (
+          <div className="registration-success">
+            <Check size={32} aria-hidden="true"/>
+            <h2 ref={heading} tabIndex={-1}>Sent for admin review.</h2>
+            <p>{data.name}’s profile will appear after approval.</p>
+            <button className="button" type="button" onClick={close}>Done</button>
+          </div>
+        ) : (
+          <form noValidate onSubmit={event => {
+            event.preventDefault();
+            if (submitting || !validate()) return;
+            if (step < 2) goTo(step + 1);
+            else void submit();
+          }}>
+            <div className="registration-content" ref={content} inert={submitting}>
+              <h2 ref={heading} tabIndex={-1}>{step === 0 ? `Tell us about your ${data.type.toLowerCase()}` : steps[step]}</h2>
+              <div className="registration-fields" aria-busy={submitting}>
+                {step === 0 && (
+                  <>
+                    <div className="registration-choices wide" role="group" aria-label="Pet type">
+                      {[{type: 'Dog', Icon: Dog}, {type: 'Cat', Icon: Cat}].map(({type, Icon}) => (
+                        <button key={type} type="button" aria-pressed={data.type === type} onClick={() => {
+                          if (data.type !== type) {update('type', type); update('breed', '');}
+                        }}><Icon size={20}/> {type}</button>
+                      ))}
+                    </div>
+                    {field('name', 'Pet name', 'e.g. Shero', 80)}
+                    <div className="intake-field" role="group" aria-label="Breed">
+                      Breed
+                      <BreedChoice value={data.breed} onChange={breed => update('breed', breed)} type={data.type}
+                        anyLabel="Choose a breed" manualLabel="Type a breed"/>
+                      <div className="registration-breed-options">
+                        {['Mixed breed', 'Not sure'].map(breed => <button key={breed} type="button" aria-pressed={data.breed === breed} onClick={() => update('breed', breed)}>{breed}</button>)}
+                      </div>
+                      {errors.breed && <small role="alert">{errors.breed}</small>}
+                    </div>
+                    <div className="wide">
+                      {data.ageMode === 'dob' ? (
+                        <>
+                          <BirthDateInput value={data.dob} error={errors.dob} onChange={dob => update('dob', dob)}/>
+                          {displayedAge && <p className="registration-age">{displayedAge}</p>}
+                        </>
+                      ) : (
+                        <div className="pet-age-fields">
+                          <span>Approximate age</span>
+                          <div>
+                            <label>Years<input type="number" min="0" max="40" value={data.ageYears} onChange={event => update('ageYears', event.target.value)}/></label>
+                            <label>Months<input type="number" min="0" max="11" value={data.ageMonths} onChange={event => update('ageMonths', event.target.value)}/></label>
+                          </div>
+                          {errors.age && <small className="field-error" role="alert">{errors.age}</small>}
+                        </div>
+                      )}
+                      <button type="button" className="registration-link" onClick={() => update('ageMode', data.ageMode === 'dob' ? 'age' : 'dob')}>
+                        {data.ageMode === 'dob' ? 'Enter approximate age instead' : 'Use date of birth instead'}
+                      </button>
+                    </div>
+                    <div className="intake-field wide">
+                      Gender
+                      <div className="registration-choices" role="group" aria-label="Gender">
+                        {['Male', 'Female'].map(gender => <button key={gender} type="button" aria-pressed={data.gender === gender} onClick={() => update('gender', gender)}>{gender}</button>)}
+                      </div>
+                      {errors.gender && <small role="alert">{errors.gender}</small>}
+                    </div>
+                  </>
+                )}
+                {step === 1 && (
+                  <>
+                    <IntakePhotos photos={photos} change={next => {setPhotos(next); setErrors(current => ({...current, photos: ''}));}} name={data.name} error={errors.photos || ''}/>
+                    <div className="intake-field wide">
+                      City
+                      <CityAutocomplete value={data.city} onChange={city => {update('city', city); setAreas([]);}} ariaLabel="City" placeholder="e.g. Chennai"/>
+                      {errors.city && <small role="alert">{errors.city}</small>}
+                    </div>
+                    <div className="wide"><AreaMultiSelect city={data.city} value={areas} onChange={setAreas} label="Nearby areas (optional)"/></div>
+                    <details className="registration-optional wide">
+                      <summary>Add a short bio <span>Optional</span></summary>
+                      <label className="intake-field">Bio<textarea value={data.description} maxLength={3000} onChange={event => update('description', event.target.value)}/></label>
+                    </details>
+                  </>
+                )}
+                {step === 2 && (
+                  <>
+                    <div className="registration-preview wide">
+                      {photos[0] && <img src={photos[0].url} alt={data.name}/>}
+                      <div><h3>{data.name}</h3><p>{data.breed} · {data.gender} · {displayedAge}</p><p><MapPin size={15}/> {data.city}</p></div>
+                    </div>
+                    <button className="registration-link registration-edit wide" type="button" disabled={submitting} onClick={() => goTo(0)}>Edit pet details</button>
+                    {field('owner', 'Your full name', 'e.g. Priya Kumar', 100)}
+                    {field('email', 'Email address', 'you@example.com', 200)}
+                    {field('ownerPhone', 'Phone number', 'e.g. +91 98765 43210', 30)}
+                    <label className="intake-field wide">
+                      Vaccination status
+                      <select value={data.vaccination} onChange={event => update('vaccination', event.target.value)}>
+                        <option value="Ask my veterinarian">Not sure</option>
+                        <option>Up to date (owner reported)</option>
+                        <option>Not up to date</option>
+                      </select>
+                    </label>
+                    <details className="registration-optional wide">
+                      <summary>Add health notes <span>Optional</span></summary>
+                      <label className="intake-field">Health notes<textarea value={data.health} maxLength={2000} onChange={event => update('health', event.target.value)}/></label>
+                    </details>
+                    <label className="registration-check wide"><input type="checkbox" checked={data.confirmation} onChange={event => update('confirmation', event.target.checked)}/> I own this pet and confirm the details are accurate.</label>
+                    <label className="registration-check wide"><input type="checkbox" checked={data.consent} onChange={event => update('consent', event.target.checked)}/> I agree to send this profile and its photos for admin review.</label>
+                    {errors.consent && <small className="field-error wide" role="alert">{errors.consent}</small>}
+                    <p className="registration-privacy wide"><ShieldCheck size={19}/> Your email and phone stay private. Profiles appear after approval.</p>
+                    {submissionError && <p className="registration-error wide" role="alert">{submissionError}</p>}
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="registration-actions">
+              <button className="registration-back" type="button" disabled={submitting} onClick={() => step ? goTo(step - 1) : close()}>
+                <ArrowLeft size={16}/> {step ? 'Back' : 'Cancel'}
+              </button>
+              {step === 2 && <button type="button" className="registration-link registration-download" disabled={submitting} onClick={downloadDraft}><Download size={16}/> Download draft</button>}
+              <button className="button" type="submit" disabled={submitting}>
+                {step < 2 ? <>Continue <ArrowRight size={16}/></> : submitting ? 'Submitting…' : 'Submit for admin review'}
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
+    </div>
+  );
 }

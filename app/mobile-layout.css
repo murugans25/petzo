@@ -130,3 +130,47 @@
     width: calc(100% - 32px);
   }
 }
+
+.public-site header .match-registration {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  min-height: 46px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  background: #691b48;
+  color: #fff;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.public-site header .match-registration:hover { background: #501136; }
+.match-registration > svg { flex: none; }
+.match-registration > span { display: grid; gap: 2px; }
+.match-registration strong { font-size: .875rem; line-height: 1.15; }
+.match-registration small { color: #f9e4ef; font-size: .75rem; line-height: 1.15; font-weight: 500; }
+
+@media (max-width: 1150px) {
+  .match-registration-full { display: none; }
+}
+
+@media (max-width: 640px) {
+  .public-site header .match-registration { padding-inline: 8px; }
+  .match-registration > svg { display: none; }
+  .match-registration strong { font-size: .8125rem; }
+  .match-registration small { font-size: .6875rem; }
+}
+
+@media (max-width: 420px) {
+  .public-site header .header-actions > .admin-access { display: none; }
+}
+
+@media (max-width: 370px) {
+  .public-site header .logo .petzo-logo-frame { width: 40px; height: 43px; }
+  .public-site header .logo .petzo-logo-frame > .petzo-brand-image {
+    width: 49px !important;
+    height: 49px !important;
+    min-width: 49px !important;
+  }
+}

@@ -1,0 +1,345 @@
+﻿.breeding-hero,
+.breeding-search {
+  width: min(1160px, calc(100% - 48px));
+  margin: 24px auto;
+  border: 1px solid #e7d9e1;
+  border-radius: 26px;
+}
+
+.breeding-hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, .92fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 54px);
+  padding: clamp(24px, 4vw, 48px);
+  background: radial-gradient(ellipse at 7% 0%, #f3dce8, transparent 62%), #fff9f5;
+}
+
+.breeding-hero-icon {
+  box-sizing: content-box;
+  padding: 13px;
+  border: 1px solid #e5c5d7;
+  border-radius: 18px;
+  background: #fff9fb;
+  color: #701f50;
+}
+
+.breeding-hero-copy h1 {
+  margin: 22px 0 26px;
+  color: #37172d;
+  font: 400 clamp(2.45rem, 5vw, 4.65rem)/1.03 Georgia, serif;
+  letter-spacing: -.055em;
+}
+
+.breeding-hero-copy h1 em {
+  display: block;
+  margin-top: .13em;
+  color: #782451;
+}
+
+.breeding-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.breeding-hero-actions > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 15px;
+  white-space: normal;
+}
+
+.breeding-hero-actions .outline-button {
+  background: #fffafb;
+}
+
+.breeding-carousel {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #eddde5;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 14px 34px #541b3e13;
+}
+
+.breeding-carousel-header,
+.breeding-carousel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 42px;
+  gap: 12px;
+}
+
+.breeding-carousel-header {
+  margin: 0 3px 10px;
+}
+
+.breeding-carousel-header h2,
+.breeding-search h2 {
+  margin: 0;
+  color: #401b33;
+  font: 400 clamp(1.6rem, 3vw, 2.25rem)/1.15 Georgia, serif;
+}
+
+.breeding-carousel-header h2 {
+  font-size: 1.5rem;
+}
+
+.breeding-carousel-controls {
+  display: flex;
+  gap: 7px;
+}
+
+.breeding-carousel-controls button,
+.breeding-carousel-footer button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid #ead5e1;
+  border-radius: 12px;
+  background: #fff7fb;
+  color: #681943;
+}
+
+.breeding-carousel-controls button:hover,
+.breeding-carousel-footer button:hover {
+  background: #f3e0eb;
+}
+
+.breeding-portrait {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 0;
+  border-radius: 15px;
+  background: #51203e;
+  color: #fff;
+  text-align: left;
+}
+
+.breeding-portrait > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: #f0d5e5;
+}
+
+.breeding-portrait img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.breeding-portrait img[hidden] {
+  display: none;
+}
+
+.breeding-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #210d1aee, #210d1a9c 24%, transparent 65%);
+}
+
+.breeding-pet-type,
+.breeding-slide-caption {
+  position: absolute;
+  z-index: 1;
+}
+
+.breeding-pet-type {
+  top: 12px;
+  left: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: .875rem;
+  background: #fff8fc;
+  color: #571a3d;
+}
+
+.breeding-slide-caption {
+  display: grid;
+  gap: 4px;
+  bottom: 14px;
+  left: 16px;
+  right: 16px;
+  overflow-wrap: anywhere;
+}
+
+.breeding-slide-caption strong {
+  font: 400 clamp(1.65rem, 3vw, 2.6rem)/1.05 Georgia, serif;
+}
+
+.breeding-slide-caption > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .875rem;
+}
+
+.breeding-carousel-footer {
+  padding: 10px 3px 0;
+  color: #6b4660;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.breeding-carousel-footer button {
+  padding-inline: 12px;
+  font-weight: 650;
+}
+
+.breeding-carousel-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 220px;
+  padding: 16px;
+  border-radius: 15px;
+  background: #fbecf3;
+  color: #681943;
+  text-align: center;
+}
+
+.breeding-carousel-empty p {
+  margin: 0;
+}
+
+.breeding-search {
+  padding: clamp(16px, 3vw, 32px);
+  background: #fff;
+  box-shadow: 0 10px 32px #541b3e0a;
+}
+
+.breeding-search-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 20px;
+}
+
+.breeding-search-types button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 7px 12px;
+  border: 1px solid #eadce3;
+  border-radius: 12px;
+  background: #fff;
+  color: #4b2640;
+  font-weight: 650;
+}
+
+.breeding-search-types button[aria-pressed="true"] {
+  border-color: #9f5a7e;
+  background: #f8eaf2;
+  color: #651741;
+}
+
+.breeding-search-types img {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.breeding-search-types svg {
+  flex: none;
+  margin-left: auto;
+}
+
+.breeding-search-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .72fr) auto;
+  align-items: start;
+  gap: 14px;
+}
+
+.breeding-search-fields > :is(div, label) > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #4b2640;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.breeding-search-fields :is(input, select) {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #ddcdd7;
+  border-radius: 10px;
+  padding: 8px 11px;
+  background: #fffcfe;
+  color: #48273c;
+  font-size: 1rem;
+}
+
+.breeding-search-submit {
+  min-height: 46px;
+  margin-top: 22px;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .breeding-search-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .breeding-hero,
+  .breeding-search {
+    width: calc(100% - 28px);
+    margin-block: 14px;
+    border-radius: 20px;
+  }
+
+  .breeding-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .breeding-hero-copy h1 {
+    margin: 15px 0 18px;
+  }
+
+  .breeding-search-types {
+    gap: 6px;
+  }
+
+  .breeding-search-types button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 3px;
+    font-size: .875rem;
+  }
+
+  .breeding-search-types svg {
+    display: none;
+  }
+
+  .breeding-search-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .breeding-search-submit {
+    margin-top: 0;
+  }
+}

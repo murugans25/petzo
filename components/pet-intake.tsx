@@ -16,7 +16,7 @@ const steps = ['About your pet', 'Photo & city', 'Review & submit'];
 const initial = {
   type: 'Dog', name: '', breed: '', gender: '', ageMode: 'dob', dob: '',
   ageYears: '', ageMonths: '0', city: '', description: '', owner: '', email: '', ownerPhone: '',
-  vaccination: 'Ask my veterinarian', health: '', consent: false, confirmation: false,
+  vaccination: 'Ask my veterinarian', health: '', shareContactEmail: false, consent: false, confirmation: false,
 };
 
 export default function PetIntake({close}: {close: () => void}) {
@@ -113,6 +113,7 @@ export default function PetIntake({close}: {close: () => void}) {
       if (!response.ok) throw Error(result.error || 'Submission failed.');
       setSubmitted(result.id);
       window.dispatchEvent(new Event('petzo-discovery-updated'));
+      window.dispatchEvent(new Event('petzo-catalog-updated'));
     } catch (error) {
       setSubmissionError(error instanceof Error ? error.message : 'Unable to submit. Try again.');
     } finally {
@@ -163,8 +164,8 @@ export default function PetIntake({close}: {close: () => void}) {
         {submitted !== null ? (
           <div className="registration-success">
             <Check size={32} aria-hidden="true"/>
-            <h2 ref={heading} tabIndex={-1}>Sent for admin review.</h2>
-            <p>{data.name}’s profile will appear after approval.</p>
+            <h2 ref={heading} tabIndex={-1}>Pet profile created!</h2>
+            <p>{data.name}’s profile is now live on Petzo.</p>
             <button className="button" type="button" onClick={close}>Done</button>
           </div>
         ) : (
@@ -263,9 +264,10 @@ export default function PetIntake({close}: {close: () => void}) {
                       <label className="intake-field">Health notes<textarea value={data.health} maxLength={2000} onChange={event => update('health', event.target.value)}/></label>
                     </details>
                     <label className="registration-check wide"><input type="checkbox" checked={data.confirmation} onChange={event => update('confirmation', event.target.checked)}/> I own this pet and confirm the details are accurate.</label>
-                    <label className="registration-check wide"><input type="checkbox" checked={data.consent} onChange={event => update('consent', event.target.checked)}/> I agree to send this profile and its photos for admin review.</label>
+                    <label className="registration-check wide"><input type="checkbox" checked={data.consent} onChange={event => update('consent', event.target.checked)}/> I agree to publish this profile and its photos on Petzo.</label>
                     {errors.consent && <small className="field-error wide" role="alert">{errors.consent}</small>}
-                    <p className="registration-privacy wide"><ShieldCheck size={19}/> Your email and phone stay private. Profiles appear after approval.</p>
+                    <label className="registration-check wide"><input type="checkbox" checked={data.shareContactEmail} onChange={event => update('shareContactEmail', event.target.checked)}/> Share my email with people who want to contact me about this pet (optional).</label>
+                    <p className="registration-privacy wide"><ShieldCheck size={19}/> Your email is shared only if you choose to share it.</p>
                     {submissionError && <p className="registration-error wide" role="alert">{submissionError}</p>}
                   </>
                 )}
@@ -277,7 +279,7 @@ export default function PetIntake({close}: {close: () => void}) {
               </button>
               {step === 2 && <button type="button" className="registration-link registration-download" disabled={submitting} onClick={downloadDraft}><Download size={16}/> Download draft</button>}
               <button className="button" type="submit" disabled={submitting}>
-                {step < 2 ? <>Continue <ArrowRight size={16}/></> : submitting ? 'Submitting…' : 'Submit for admin review'}
+                {step < 2 ? <>Continue <ArrowRight size={16}/></> : submitting ? 'Submitting…' : 'Create pet profile'}
               </button>
             </div>
           </form>

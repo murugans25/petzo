@@ -343,3 +343,30 @@
     margin-top: 0;
   }
 }
+
+.breeding-hero-actions .hero-register {
+  justify-content: center;
+  min-width: 160px;
+  padding-inline: 22px;
+  border: 1px solid #812a59;
+  background: #691b48;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.breeding-hero-actions .hero-register:hover {
+  background: #551438;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-register {
+    animation: hero-register-pulse 1.6s ease-out 3;
+  }
+
+  @keyframes hero-register-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 #93396400; }
+    35% { box-shadow: 0 0 0 5px #93396432; }
+    75% { box-shadow: 0 0 0 9px #93396400; }
+  }
+}

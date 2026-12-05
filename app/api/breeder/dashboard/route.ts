@@ -49,18 +49,15 @@ export async function GET(request: NextRequest) {
   const ownerTokenHash = hashOwnerToken(token);
 
   try {
-    const [profiles, entitlements, listings, pets] = await Promise.all([
+    const [profiles, listings, pets] = await Promise.all([
       listRecords<Record<string, unknown>>('breeder_profiles', { ownerTokenHash, ascending: false }),
-      listRecords<Record<string, unknown>>('purchase_entitlements', { ownerTokenHash, ascending: false }),
       listRecords<PetMarketListing>('pet_market_listings', { ownerTokenHash, ascending: false }),
       listRecords<Record<string, unknown>>('pets', { ownerTokenHash, ascending: false }),
     ]);
     const profile = profiles[0]?.data;
     if (!profile) return errorResponse('No breeder profile is linked to this private access.', 404);
 
-    const activePlans = entitlements.map(row => row.data).filter(item => item.planId === 'seller_breeder' && item.kind === 'seller_profiles' && item.status === 'active' && typeof item.expiresAt === 'string' && Date.parse(item.expiresAt) > Date.now());
-    const now = Date.now();
-    const petListings = listings.map(row => row.data).filter(listing => !listing.planExpiresAt || Date.parse(listing.planExpiresAt) > now);
+    const petListings = listings.map(row => row.data);
     const inquiries = (await Promise.all(petListings.map(async listing => {
       const rows = await listRecords<PetMarketEnquiry>('pet_market_enquiries', { listingId: listing.id, ascending: false });
       return rows.map(row => ({ ...row.data, petName: listing.petName, listingId: listing.id }));
@@ -78,12 +75,6 @@ export async function GET(request: NextRequest) {
     }));
     return NextResponse.json({
       profile,
-      plan: {
-        active: activePlans.length > 0,
-        profileLimit: activePlans.reduce((sum, plan) => sum + Number(plan.profileLimit || 15), 0),
-        profilesUsed: activePlans.reduce((sum, plan) => sum + Number(plan.profilesUsed || 0), 0),
-        expiresAt: activePlans.map(plan => String(plan.expiresAt)).sort().at(-1) || null,
-      },
       listings: petListings,
       matchingProfiles,
       enquiries: inquiries,

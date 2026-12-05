@@ -1,9 +1,37 @@
-'use client';
-import {useEffect,useState} from 'react';
-import {Mail,Phone,ShieldCheck,X} from 'lucide-react';
+﻿'use client';
 
-export default function PremiumOwnerContact({petId,petName,upgrade,close}:{petId:number;petName:string;upgrade:()=>void;close:()=>void}){
- const [token,setToken]=useState(''),[busy,setBusy]=useState(true),[error,setError]=useState(''),[contact,setContact]=useState<{ownerName:string;email:string;phone:string;petName:string}|null>(null);
- useEffect(()=>{const saved=window.localStorage.getItem('petzo-subscription-token')||'';setToken(saved);if(!saved){setBusy(false);return}void (async()=>{try{const response=await fetch('/api/connections',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:saved,petId})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Premium access is required.');setContact(data)}catch(e){setError(e instanceof Error?e.message:'Could not check your membership.')}finally{setBusy(false)}})()},[petId]);
- return <section className="subscription-modal owner-contact-modal" role="dialog" aria-modal="true" aria-label={`Contact owner for ${petName}`}><button className="close" aria-label="Close" onClick={close}><X/></button><span className="modal-paw"><ShieldCheck size={28}/></span><span className="subscription-kicker">PRIVATE OWNER CONTACT</span><h2>Meet {petName}&apos;s family</h2>{busy?<p>Checking your Premium access…</p>:contact?<><p>Your active Premium membership lets you contact this approved profile&apos;s owner.</p><div className="subscription-owner-details"><b>{contact.ownerName}</b>{contact.email&&<a href={`mailto:${contact.email}?subject=${encodeURIComponent(`Petzo introduction for ${petName}`)}`}><Mail size={17}/>{contact.email}</a>}{contact.phone&&<a href={`tel:${contact.phone}`}><Phone size={17}/>{contact.phone}</a>}</div><p className="subscription-privacy"><ShieldCheck size={15}/>Please introduce yourself respectfully and discuss health and veterinary records before arranging a meeting.</p></>:<><div className="subscription-state pending"><ShieldCheck/><div><b>An active unlimited-contact plan is required</b><p>{error||'Choose the ₹399 plan for unlimited owner contacts for 30 days. Razorpay confirms payment and activates contact access automatically. Browsing and adoption stay free.'}</p></div></div><button className="button full" onClick={upgrade}>View ₹399 unlimited-contact plan <Mail size={16}/></button></>}</section>
+import {useEffect, useState} from 'react';
+import {Mail, X} from 'lucide-react';
+
+export default function PremiumOwnerContact({petId, petName, close}: {petId: number; petName: string; close: () => void}) {
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState('Loading owner contact…');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const response = await fetch('/api/connections', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({petId}), signal: controller.signal,
+        });
+        const result = await response.json();
+        if (!response.ok) throw Error(result.error || 'Could not load owner contact.');
+        setEmail(result.email);
+        setStatus('');
+      } catch (error) {
+        if (!controller.signal.aborted) setStatus(error instanceof Error ? error.message : 'Could not load owner contact.');
+      }
+    })();
+    return () => controller.abort();
+  }, [petId]);
+
+  return (
+    <section className="subscription-modal owner-contact-modal" role="dialog" aria-modal="true" aria-label={`Contact owner for ${petName}`}>
+      <button className="close" aria-label="Close" onClick={close}><X/></button>
+      <h2>Contact {petName}&apos;s owner</h2>
+      {status && <p role="status">{status}</p>}
+      {email && <div className="subscription-owner-details"><a href={`mailto:${email}?subject=${encodeURIComponent(`Petzo introduction for ${petName}`)}`}><Mail size={17}/>{email}</a></div>}
+    </section>
+  );
 }

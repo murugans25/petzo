@@ -1,20 +1,19 @@
 'use client';
 
 import {useState} from 'react';
-import {ChevronLeft, ChevronRight, MapPin, PawPrint, Plus, Search} from 'lucide-react';
+import {ChevronLeft, ChevronRight, MapPin, PawPrint, Plus} from 'lucide-react';
 import {photo} from '../lib/data';
 import type {PublicPet, SiteSettings} from '../lib/catalog-types';
 
 type HomeHeroProps = {
   pets: PublicPet[];
   settings: SiteSettings;
-  discover: () => void;
   introduce: () => void;
   registerBreed: () => void;
   viewPet: (pet: PublicPet) => void;
 };
 
-export default function HomeHero({pets, settings, discover, introduce, registerBreed, viewPet}: HomeHeroProps) {
+export default function HomeHero({pets, settings, introduce, registerBreed, viewPet}: HomeHeroProps) {
   const [position, setPosition] = useState(0);
   const index = pets.length ? position % pets.length : 0;
   const pet = pets[index];
@@ -29,8 +28,7 @@ export default function HomeHero({pets, settings, discover, introduce, registerB
         <PawPrint className="breeding-hero-icon" size={28} aria-hidden="true"/>
         <h1 id="breeding-hero-title">{settings.heroTitle}<em>{settings.heroAccent}</em></h1>
         <div className="breeding-hero-actions">
-          <button className="button" onClick={discover}><Search size={18}/> Find a mating partner</button>
-          <button className="outline-button" onClick={introduce}><Plus size={18}/> Register your pet</button>
+          <button type="button" className="button hero-register" aria-haspopup="dialog" onClick={introduce}><Plus size={18} aria-hidden="true"/> Register now</button>
           <button className="outline-button" onClick={registerBreed}>Register a breed</button>
         </div>
       </div>

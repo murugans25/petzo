@@ -8,7 +8,7 @@
 
 .breeding-hero {
   display: grid;
-  grid-template-columns: 1fr minmax(0, .92fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
   align-items: center;
   gap: clamp(24px, 4vw, 54px);
   padding: clamp(24px, 4vw, 48px);
@@ -25,16 +25,27 @@
 }
 
 .breeding-hero-copy h1 {
-  margin: 22px 0 26px;
+  margin: 20px 0 12px;
   color: #37172d;
-  font: 400 clamp(2.45rem, 5vw, 4.65rem)/1.03 Georgia, serif;
+  font: 400 clamp(2.55rem, 5.4vw, 4.85rem)/1.04 Georgia, serif;
+  text-wrap: balance;
   letter-spacing: -.055em;
 }
 
 .breeding-hero-copy h1 em {
-  display: block;
-  margin-top: .13em;
   color: #782451;
+  font: inherit;
+  font-style: italic;
+  letter-spacing: inherit;
+}
+
+.breeding-hero-description {
+  max-width: 34ch;
+  margin: 0 0 22px;
+  color: #624555;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .breeding-hero-actions {
@@ -47,13 +58,17 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  justify-content: center;
   min-height: 48px;
   padding: 10px 15px;
-  white-space: normal;
+  white-space: nowrap;
 }
+
+.breeding-hero-actions > button svg { flex: none; }
 
 .breeding-hero-actions .outline-button {
   background: #fffafb;
+  color: #681943;
 }
 
 .breeding-carousel {
@@ -316,7 +331,7 @@
   }
 
   .breeding-hero-copy h1 {
-    margin: 15px 0 18px;
+    margin: 14px 0 10px;
   }
 
   .breeding-search-types {
@@ -346,8 +361,8 @@
 
 .breeding-hero-actions .hero-register {
   justify-content: center;
-  min-width: 160px;
-  padding-inline: 22px;
+  min-width: 0;
+  padding-inline: 18px;
   border: 1px solid #812a59;
   background: #691b48;
   color: #fff;
@@ -368,5 +383,17 @@
     0%, 100% { box-shadow: 0 0 0 0 #93396400; }
     35% { box-shadow: 0 0 0 5px #93396432; }
     75% { box-shadow: 0 0 0 9px #93396400; }
+  }
+}
+
+@media (max-width: 680px) {
+  .breeding-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr));
+  }
+
+  .breeding-hero-actions > button {
+    padding-inline: 8px;
+    font-size: .875rem;
   }
 }

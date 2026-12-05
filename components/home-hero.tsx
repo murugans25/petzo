@@ -1,19 +1,18 @@
 'use client';
 
 import {useState} from 'react';
-import {ChevronLeft, ChevronRight, MapPin, PawPrint, Plus} from 'lucide-react';
+import {Building2, ChevronLeft, ChevronRight, MapPin, PawPrint, Plus} from 'lucide-react';
 import {photo} from '../lib/data';
-import type {PublicPet, SiteSettings} from '../lib/catalog-types';
+import type {PublicPet} from '../lib/catalog-types';
 
 type HomeHeroProps = {
   pets: PublicPet[];
-  settings: SiteSettings;
   introduce: () => void;
   registerBreed: () => void;
   viewPet: (pet: PublicPet) => void;
 };
 
-export default function HomeHero({pets, settings, introduce, registerBreed, viewPet}: HomeHeroProps) {
+export default function HomeHero({pets, introduce, registerBreed, viewPet}: HomeHeroProps) {
   const [position, setPosition] = useState(0);
   const index = pets.length ? position % pets.length : 0;
   const pet = pets[index];
@@ -26,10 +25,11 @@ export default function HomeHero({pets, settings, introduce, registerBreed, view
     <section className="breeding-hero" aria-labelledby="breeding-hero-title">
       <div className="breeding-hero-copy">
         <PawPrint className="breeding-hero-icon" size={28} aria-hidden="true"/>
-        <h1 id="breeding-hero-title">{settings.heroTitle}<em>{settings.heroAccent}</em></h1>
+        <h1 id="breeding-hero-title">Find your pet’s <em>match</em></h1>
+        <p className="breeding-hero-description">Meet dogs and cats near you. Add your pet’s profile for free.</p>
         <div className="breeding-hero-actions">
-          <button type="button" className="button hero-register" aria-haspopup="dialog" onClick={introduce}><Plus size={18} aria-hidden="true"/> Register now</button>
-          <button className="outline-button" onClick={registerBreed}>Register a breed</button>
+          <button type="button" className="button hero-register" aria-haspopup="dialog" onClick={introduce}><Plus size={18} aria-hidden="true"/> Add my pet</button>
+          <button type="button" className="outline-button" onClick={registerBreed}><Building2 size={18} aria-hidden="true"/> Join as a breeder</button>
         </div>
       </div>
 
